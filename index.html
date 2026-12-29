@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Simulador 5x2 · aba base</title>
-<meta name="claude:search" content="Simulador da escala 5x2 para motoristas. A pessoa escolhe empresa, mês e a média de hora extra e a página calcula folga trabalhada, hora extra e valores em R$ para 5 a 9 folgas realizadas, como numa planilha.">
+<title>Simulador 5x2 · atual x nova escala</title>
+<meta name="claude:search" content="Simulador da escala 5x2 para motoristas. A pessoa escolhe empresa, mês e média de hora extra e compara a escala atual (folga em domingo e feriado) com a nova (sábado, domingo e feriado), com passo a passo, horas e valores em R$.">
 <style>
 :root{--navy:#14213D;--bg:#F6F4EF;--card:#FFFDF8;--line:#D9D5CC;--soft:#4A5568;--orange:#C2410C;--blue:#1D5FA8;--tint:#E3ECF7}
 *{box-sizing:border-box}
@@ -27,8 +27,16 @@ td{padding:7px 6px;text-align:center;border-bottom:1px solid var(--line)}
 td.n{text-align:left;font-weight:600}
 tr.sec td{background:var(--tint);font-weight:700;text-align:left}
 tr.hl td{font-weight:700}
+tr.dk td{background:var(--navy);color:#fff;font-weight:700;font-size:15px;border-bottom:1px solid #fff}
+tr.dk td.foco{background:#3B4A6B}
+td.foco,th.foco{background:#DDE3EA;color:var(--navy)} th.foco{background:#4A5568;color:#fff}
 .pos{color:var(--orange)} .neg{color:var(--blue)}
 .scroll{overflow-x:auto}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:8px 0 8px 40px;border-bottom:1px solid var(--line);font-size:15px}
+.steps li:before{content:counter(s);position:absolute;left:0;top:7px;width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;text-align:center;line-height:28px;font-weight:700;font-size:14px}
+.steps b{white-space:nowrap}
+.steps .r{color:var(--soft);font-size:13px;display:block}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:420px}
 .cal div{border:1px solid var(--line);border-radius:6px;text-align:center;padding:4px 0;font-size:13px;background:#fff}
 .cal .h{background:var(--navy);color:#fff;font-weight:600;border-color:var(--navy)}
@@ -38,24 +46,27 @@ button{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:9px 
 </style>
 </head>
 <body>
-<header><h1>Simulador da escala 5x2 · aba base</h1><p>Escolha a empresa e o mês, digite a média de hora extra e o restante é calculado como na planilha.</p></header>
+<header><h1>Simulador da escala 5x2 · atual x nova</h1><p>Escolha empresa e mês, digite a H.E. média e compare a escala de hoje com a nova.</p></header>
 <main>
 <div class="card"><h2>Dados de entrada</h2>
 <div class="grid">
 <label>Empresa<select id="emp"></select></label>
 <label>Mês analisado<select id="mes"></select></label>
-<label>Média de hora extra por motorista/mês (h)<input id="he" type="number" step="0.1"></label>
+<label>H.E. média por motorista/mês (h)<input id="he" type="number" step="0.1"></label>
 <label>Hora diária da nova escala (h)<input id="nh" type="number" step="0.1" value="8.4"></label>
+<label>Folgas realizadas no mês (cenário em foco)<select id="fr"></select></label>
 </div>
-<p class="note">A média de hora extra vem preenchida com a de hoje de cada empresa, mas pode ser alterada. O mês vai do dia 16 do mês anterior ao dia 15 (por exemplo, setembro = 16/08 a 15/09).</p></div>
+<p class="note">Folgas realizadas = quantas folgas o motorista de fato goza. Se goza menos que as previstas na nova escala, a diferença é folga trabalhada. O mês vai do dia 16 do mês anterior ao dia 15.</p></div>
 
-<div class="card"><h2>Parâmetros calculados</h2><div class="kv" id="par"></div>
-<h2 style="margin-top:16px">Calendário do mês</h2><div class="cal" id="cal"></div>
-<p class="note">Azul = domingo, bege = sábado, laranja = feriado. Na escala atual só domingos e feriados são folga. Na nova, sábados também.</p></div>
+<div class="card"><h2>Calendário do mês e folgas</h2><div class="kv" id="par"></div>
+<div class="cal" id="cal" style="margin-top:14px"></div>
+<p class="note">Azul = domingo, bege = sábado, laranja = feriado. <b>Escala atual:</b> folga só em domingo e feriado (azul e laranja). <b>Nova escala:</b> folga também no sábado (azul, bege e laranja).</p></div>
 
-<div class="card"><h2>Resultado por folgas realizadas</h2>
+<div class="card"><h2>Passo a passo do cálculo (cenário em foco)</h2><ol class="steps" id="steps"></ol></div>
+
+<div class="card"><h2>Escala atual x cenários de folgas realizadas</h2>
 <div class="scroll"><table id="res"></table></div>
-<p class="note">Folgas realizadas = quantas folgas o motorista de fato goza no mês. Quando goza menos folgas que as previstas, a diferença é folga trabalhada. Valores positivos = custo a mais, negativos = economia sobre o que se paga hoje de HE.</p>
+<p class="note">Cada coluna 5 a 9 é um cenário de folgas realizadas na nova escala, comparado com a escala atual. A coluna cinza é a usada no passo a passo (campo "Folgas realizadas no mês"). As faixas escuras são o resultado final por motorista: positivo = custo a mais que hoje, negativo = economia.</p>
 <p style="margin-top:12px"><button id="rst">Voltar aos valores do estudo</button></p></div>
 </main>
 <script>
@@ -68,46 +79,63 @@ const MESES=Object.keys(CAL);
 const $=i=>document.getElementById(i);
 const f1=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
 const f2=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
-const fs=v=>(v>0.005?'+':v<-0.005?'−':'')+Math.abs(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const s1=v=>(v>0.05?'+':v<-0.05?'−':'')+f1(Math.abs(v));
+const s2=v=>(v>0.005?'+':v<-0.005?'−':'')+f2(Math.abs(v));
 const cl=v=>v>0.005?'pos':v<-0.005?'neg':'';
+const FR=[5,6,7,8,9];
 $('emp').innerHTML=Object.keys(EMP).map(e=>`<option>${e}</option>`).join('');
 $('mes').innerHTML=MESES.map(m=>`<option ${m==='SETEMBRO'?'selected':''}>${m}</option>`).join('');
+$('fr').innerHTML=FR.map(f=>`<option ${f===7?'selected':''}>${f}</option>`).join('');
 function setHE(){ $('he').value=EMP[$('emp').value].he; }
 function calc(){
- const e=EMP[$('emp').value], dias=CAL[$('mes').value], he0=parseFloat($('he').value)||0, nh=parseFloat($('nh').value)||0;
- let uteisAtualBlank=0,novosBlank=0;
- dias.forEach(([d,w,f])=>{ if(f||w===6) uteisAtualBlank++; if(f||w===5||w===6) novosBlank++; });
- const diasMes=dias.length, folgasObr=uteisAtualBlank, uteis=diasMes-folgasObr, prev=novosBlank;
- const hObr=e.hd*uteis, media=(hObr+he0)/uteis, hPrev=nh*(diasMes-prev), valorAtual=he0*e.v;
- $('par').innerHTML=[['Hora diária atual',f2(e.hd)+' h'],['Dias úteis atual',uteis],['Dias do mês',diasMes],['Folgas previstas (nova escala)',prev],
-  ['Horas previstas (nova escala)',f1(hPrev)+' h'],['Média de hora por dia',f2(media)+' h'],['Valor hora sem encargo','R$ '+f2(e.v)],['Valor recebido de HE hoje','R$ '+f2(valorAtual)],
-  ['Folga trabalhada 50% (por folga)','R$ '+f2(e.r50*nh/8.4)],['Folga trabalhada 100% (por folga)','R$ '+f2(e.r100*nh/8.4)]].map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
- const nomes=['DOM','SEG','TER','QUA','QUI','SEX','SÁB'];
- let c=['SEG','TER','QUA','QUI','SEX','SÁB','DOM'].map(x=>`<div class="h">${x}</div>`).join('');
- c+='<div></div>'.repeat(dias[0][1]);
+ const e=EMP[$('emp').value], dias=CAL[$('mes').value], he0=parseFloat($('he').value)||0, nh=parseFloat($('nh').value)||0, fo=parseInt($('fr').value);
+ let a=0,n=0,dom=0,sab=0,fer=0;
+ dias.forEach(([d,w,f])=>{ if(f)fer++; else if(w===6)dom++; else if(w===5)sab++; if(f||w===6)a++; if(f||w===5||w===6)n++; });
+ const diasMes=dias.length, uteis=diasMes-a, prev=n, hObr=e.hd*uteis, hProj=hObr+he0, media=hProj/uteis, hPrev=nh*(diasMes-prev), valorAtual=he0*e.v;
+ const k50=e.r50*nh/8.4,k100=e.r100*nh/8.4;
+ $('par').innerHTML=[['Dias do mês',diasMes],['Folgas escala atual (dom. + feriado)',a],['Folgas nova escala (sáb., dom. + feriado)',prev],['Dias de trabalho hoje',uteis],['Dias de trabalho nova escala',diasMes-prev],
+  ['Valor hora de HE sem encargo','R$ '+f2(e.v)],['Folga trabalhada 50% (por folga)','R$ '+f2(k50)],['Folga trabalhada 100% (por folga)','R$ '+f2(k100)]].map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
+ let c=['SEG','TER','QUA','QUI','SEX','SÁB','DOM'].map(x=>`<div class="h">${x}</div>`).join('')+'<div></div>'.repeat(dias[0][1]);
  dias.forEach(([d,w,f])=>{c+=`<div class="${f?'fer':w===6?'dom':w===5?'sab':''}">${d.slice(8)}/${d.slice(5,7)}</div>`});
  $('cal').innerHTML=c;
- const cols=[5,6,7,8,9];
- const L=cols.map(fr=>{
+ const calcF=fr=>{
   const realiz=(diasMes-fr)*media, rmp=Math.max(0,realiz-hPrev), ft=Math.max(0,prev-fr), hft=ft*nh, he=Math.max(0,rmp-hft), tot=he+hft;
-  const vhe=he*e.v, v50=ft*e.r50*nh/8.4, v100=ft*e.r100*nh/8.4;
+  const vhe=he*e.v, v50=ft*k50, v100=ft*k100;
   return {fr,realiz,rmp,ft,hft,he,tot,var:tot-he0,vhe,v50,v100,t50:vhe+v50,t100:vhe+v100,d50:vhe+v50-valorAtual,d100:vhe+v100-valorAtual};
- });
- const row=(n,fn,cls,fmt)=>`<tr class="${cls||''}"><td class="n">${n}</td>`+L.map(x=>{const v=fn(x);return `<td class="${cls==='hl'||cls==='colr'?cl(v):''}">${fmt?fmt(v):v}</td>`}).join('')+'</tr>';
- const sec=t=>`<tr class="sec"><td colspan="6">${t}</td></tr>`;
- let h='<tr><th>Folgas realizadas no mês</th>'+L.map(x=>`<th>${x.fr}</th>`).join('')+'</tr>';
- h+=sec('Horas por motorista')+row('Horas realizadas no mês',x=>x.realiz,'',f1)+row('Realizado menos previsto',x=>x.rmp,'',f1)
-  +row('Folgas trabalhadas (quantidade)',x=>x.ft,'',v=>v)+row('Horas de folga trabalhada',x=>x.hft,'',f1)+row('Hora extra',x=>x.he,'',f1)
-  +row('Recebimento total (HE + folga trabalhada)',x=>x.tot,'hl',f1)
-  +row('Variação sobre a HE de hoje ('+f1(he0)+' h)',x=>x.var,'colr',v=>(v>0.05?'+':v<-0.05?'−':'')+f1(Math.abs(v)));
- h+=sec('Valores por motorista (R$/mês)')+row('Valor da hora extra nova escala',x=>x.vhe,'',f2)+row('Valor folga trabalhada 50%',x=>x.v50,'',f2)+row('Valor folga trabalhada 100%',x=>x.v100,'',f2)
-  +row('Total com folga a 50%',x=>x.t50,'hl',f2)+row('Total com folga a 100%',x=>x.t100,'hl',f2)
-  +row('Variação sobre hoje, folga a 50%',x=>x.d50,'colr',fs)+row('Variação sobre hoje, folga a 100%',x=>x.d100,'colr',fs);
- $('res').innerHTML=h;
+ };
+ const X=calcF(fo);
+ // passo a passo
+ $('steps').innerHTML=[
+  `<b>Hoje:</b> folga só em domingo e feriado (${a} folgas). Trabalha ${uteis} dias × ${f2(e.hd)} h = <b>${f1(hObr)} h</b> de jornada, mais <b>${f1(he0)} h</b> de hora extra = <b>${f1(hProj)} h</b> no mês, ou <b>${f2(media)} h por dia</b>.<span class="r">Escala atual: ${f1(hObr)} + ${f1(he0)} = ${f1(hProj)} h</span>`,
+  `<b>Nova escala:</b> folga também no sábado (${prev} folgas). A jornada prevista é ${diasMes-prev} dias × ${f1(nh)} h = <b>${f1(hPrev)} h</b>.<span class="r">${diasMes} − ${prev} = ${diasMes-prev} dias de trabalho</span>`,
+  `<b>Horas realizadas:</b> com ${fo} folgas realizadas, o motorista trabalha ${diasMes-fo} dias e mantém a média de ${f2(media)} h por dia = <b>${f1(X.realiz)} h</b>.<span class="r">(${diasMes} − ${fo}) × ${f2(media)} = ${f1(X.realiz)} h</span>`,
+  `<b>Realizado menos previsto:</b> ${f1(X.realiz)} − ${f1(hPrev)} = <b>${f1(X.rmp)} h</b> acima da jornada prevista.${X.realiz<hPrev?'<span class="r">Se der negativo, vale zero.</span>':''}`,
+  `<b>Folga trabalhada:</b> ${prev} previstas − ${fo} realizadas = <b>${X.ft}</b> folga(s) trabalhada(s) × ${f1(nh)} h = <b>${f1(X.hft)} h</b>.`,
+  `<b>Hora extra:</b> ${f1(X.rmp)} − ${f1(X.hft)} = <b>${f1(X.he)} h</b>. O recebimento total é HE + folga trabalhada = <b>${f1(X.tot)} h</b>.`,
+  `<b>Variação:</b> ${f1(X.tot)} h na nova escala contra ${f1(he0)} h de HE hoje = <b class="${cl(X.var)}">${s1(X.var)} h</b>.`
+ ].map(t=>`<li>${t}</li>`).join('');
+ // tabela única: atual x cenários
+ const L=FR.map(calcF);
+ const A=(v,fmt)=>`<td>${fmt?fmt(v):v}</td>`;
+ const row=(nm,at,fn,cls,fmt,colr)=>`<tr class="${cls||''}"><td class="n">${nm}</td>${at===null?'<td></td>':`<td>${at}</td>`}`+L.map(x=>{const v=fn(x);return `<td class="${x.fr===fo?'foco ':''}${colr?cl(v):''}">${fmt?fmt(v):v}</td>`}).join('')+'</tr>';
+ const sec=t=>`<tr class="sec"><td colspan="7">${t}</td></tr>`;
+ let t='<tr><th>Folgas realizadas na nova escala</th><th>Escala atual</th>'+L.map(x=>`<th class="${x.fr===fo?'foco':''}">${x.fr}</th>`).join('')+'</tr>';
+ t+=sec('Folgas e dias')+row('Folgas no mês',a,x=>x.fr,'',v=>v)+row('Dias trabalhados',uteis,x=>diasMes-x.fr,'',v=>v);
+ t+=sec('Horas por motorista')+row('Horas por dia (média)',f2(media),x=>media,'',f2)
+  +row('Horas trabalhadas no mês',f1(hProj),x=>x.realiz,'',f1)+row('Jornada normal do mês',f1(hObr),x=>hPrev,'',f1)
+  +row('Realizado menos previsto (acima da jornada)',f1(he0),x=>x.rmp,'',f1)
+  +row('Folgas trabalhadas (quantidade)','0',x=>x.ft,'',v=>v)+row('Horas de folga trabalhada','0,0',x=>x.hft,'',f1)
+  +row('HORA EXTRA',f1(he0),x=>x.he,'hl',f1)+row('FOLGA TRABALHADA','0,0',x=>x.hft,'hl',f1)
+  +row('RECEBIMENTO TOTAL (HE + folga trabalhada)',f1(he0),x=>x.tot,'hl',f1)
+  +row('VARIAÇÃO HORA ATUAL - HORA NOVA ESCALA (HE+FT)',null,x=>x.var,'hl',s1,true);
+ t+=sec('Valores por motorista (R$/mês)')+row('Valor da hora extra',f2(valorAtual),x=>x.vhe,'',f2)+row('Valor folga trabalhada 50%','0,00',x=>x.v50,'',f2)+row('Valor folga trabalhada 100%','0,00',x=>x.v100,'',f2)
+  +row('TOTAL 50%',f2(valorAtual),x=>x.t50,'hl',f2)+row('TOTAL 100%',f2(valorAtual),x=>x.t100,'hl',f2)
+  +row('VARIAÇÃO ATUAL - ESCALA NOVA - 50%',null,x=>x.d50,'dk',s2)+row('VARIAÇÃO ATUAL - ESCALA NOVA - 100%',null,x=>x.d100,'dk',s2);
+ $('res').innerHTML=t;
 }
 $('emp').addEventListener('change',()=>{setHE();calc()});
-['mes','he','nh'].forEach(i=>$(i).addEventListener('input',calc));
-$('rst').onclick=()=>{$('emp').value='1001';$('mes').value='SETEMBRO';$('nh').value=8.4;setHE();calc()};
+['mes','he','nh','fr'].forEach(i=>$(i).addEventListener('input',calc));
+$('rst').onclick=()=>{$('emp').value='1001';$('mes').value='SETEMBRO';$('nh').value=8.4;$('fr').value=7;setHE();calc()};
 setHE();calc();
 </script>
 </body></html>
