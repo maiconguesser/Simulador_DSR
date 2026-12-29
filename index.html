@@ -3,111 +3,111 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Simulador 5x2 · Grupo JCA</title>
-<meta name="claude:search" content="Simulador de escala 5x2 para motoristas do rodoviário. A pessoa digita folgas trabalhadas, hora diária, quadro e valores e vê horas extras, folga trabalhada e impacto em R$ por empresa e no total.">
+<title>Simulador 5x2 · aba base</title>
+<meta name="claude:search" content="Simulador da escala 5x2 para motoristas. A pessoa escolhe empresa, mês e a média de hora extra e a página calcula folga trabalhada, hora extra e valores em R$ para 5 a 9 folgas realizadas, como numa planilha.">
 <style>
 :root{--navy:#14213D;--bg:#F6F4EF;--card:#FFFDF8;--line:#D9D5CC;--soft:#4A5568;--orange:#C2410C;--blue:#1D5FA8;--tint:#E3ECF7}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--navy);font-family:Inter,Arial,sans-serif;line-height:1.4}
 header{background:var(--navy);color:#F6F4EF;padding:20px 28px}
 header h1{margin:0;font-size:24px} header p{margin:4px 0 0;color:#C9D3E3;font-size:14px}
-main{max-width:1200px;margin:0 auto;padding:20px}
+main{max-width:1150px;margin:0 auto;padding:20px}
 .card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px}
 h2{font-size:18px;margin:0 0 12px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
 label{display:block;font-size:13px;color:var(--soft);font-weight:600}
-input,select{width:100%;margin-top:4px;padding:8px;border:2px solid var(--line);border-radius:8px;font-size:16px;background:#fff;color:var(--navy)}
+input,select{width:100%;margin-top:4px;padding:9px;border:2px solid var(--line);border-radius:8px;font-size:17px;background:#fff;color:var(--navy)}
 input:focus,select:focus{outline:3px solid var(--blue);border-color:var(--blue)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.kv div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px}
+.kv span{display:block;font-size:12px;color:var(--soft)} .kv b{font-size:20px}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th{background:var(--navy);color:#F6F4EF;padding:8px 6px;font-weight:600;text-align:center}
 td{padding:7px 6px;text-align:center;border-bottom:1px solid var(--line)}
 td.n{text-align:left;font-weight:600}
-tr.tot td{background:var(--tint);font-weight:700}
-td input{padding:5px;font-size:14px;text-align:center;margin:0}
-.scroll{overflow-x:auto}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:18px}
-.kpi{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px}
-.kpi b{display:block;font-size:30px;line-height:1.1}
-.kpi span{font-size:13px;color:var(--soft)}
+tr.sec td{background:var(--tint);font-weight:700;text-align:left}
+tr.hl td{font-weight:700}
 .pos{color:var(--orange)} .neg{color:var(--blue)}
+.scroll{overflow-x:auto}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:420px}
+.cal div{border:1px solid var(--line);border-radius:6px;text-align:center;padding:4px 0;font-size:13px;background:#fff}
+.cal .h{background:var(--navy);color:#fff;font-weight:600;border-color:var(--navy)}
+.cal .dom{background:#E3ECF7} .cal .sab{background:#EEE9DD} .cal .fer{background:var(--orange);color:#fff;font-weight:700}
 .note{font-size:13px;color:var(--soft);margin:10px 0 0}
 button{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:9px 16px;font-size:14px;cursor:pointer}
 </style>
 </head>
 <body>
-<header><h1>Simulador da escala 5x2 · Rodoviário</h1><p>Altere os valores e veja o resultado na hora. Folga trabalhada + hora extra, por motorista e em R$.</p></header>
+<header><h1>Simulador da escala 5x2 · aba base</h1><p>Escolha a empresa e o mês, digite a média de hora extra e o restante é calculado como na planilha.</p></header>
 <main>
-<div class="card"><h2>Premissas</h2>
+<div class="card"><h2>Dados de entrada</h2>
 <div class="grid">
-<label>Folgas trabalhadas por mês<input id="k" type="number" min="0" max="9" step="1" value="2"></label>
-<label>Folgas previstas no mês<input id="prev" type="number" min="0" max="15" step="1" value="9"></label>
-<label>Nova hora diária (h)<input id="nh" type="number" step="0.1" value="8.4"></label>
-<label>Dias no mês<input id="dm" type="number" value="31"></label>
-<label>Dias úteis hoje (6x1)<input id="du" type="number" value="26"></label>
-<label>Adicional na HE por hora maior (%)<input id="ad" type="number" step="0.5" value="5"></label>
-<label>Pagamento da folga trabalhada<select id="pg"><option value="n">Hora normal</option><option value="50" selected>Hora com 50%</option><option value="100">Hora com 100%</option></select></label>
+<label>Empresa<select id="emp"></select></label>
+<label>Mês analisado<select id="mes"></select></label>
+<label>Média de hora extra por motorista/mês (h)<input id="he" type="number" step="0.1"></label>
+<label>Hora diária da nova escala (h)<input id="nh" type="number" step="0.1" value="8.4"></label>
 </div>
-<p class="note">Horas previstas no mês = (dias no mês − folgas previstas) × nova hora diária. O que passa disso é folga trabalhada (nº de folgas × hora diária) e o restante é HE.</p>
-</div>
+<p class="note">A média de hora extra vem preenchida com a de hoje de cada empresa, mas pode ser alterada. O mês vai do dia 16 do mês anterior ao dia 15 (por exemplo, setembro = 16/08 a 15/09).</p></div>
 
-<div class="kpis" id="kpis"></div>
+<div class="card"><h2>Parâmetros calculados</h2><div class="kv" id="par"></div>
+<h2 style="margin-top:16px">Calendário do mês</h2><div class="cal" id="cal"></div>
+<p class="note">Azul = domingo, bege = sábado, laranja = feriado. Na escala atual só domingos e feriados são folga. Na nova, sábados também.</p></div>
 
-<div class="card"><h2>Dados por empresa <small style="font-weight:400;color:var(--soft)">(editáveis)</small></h2>
-<div class="scroll"><table id="inp"></table></div></div>
-
-<div class="card"><h2>Resultado por motorista (horas/mês)</h2>
-<div class="scroll"><table id="out1"></table></div></div>
-
-<div class="card"><h2>Impacto em R$ milhões</h2>
-<div class="scroll"><table id="out2"></table></div>
-<p class="note">Valores positivos = custo a mais; negativos = economia. Quadro = novos motoristas × salário. HE = HE nova × valor da hora com 50% (+ adicional) − HE de hoje. Folga trabalhada = pagamento escolhido × quadro proposto × nº de folgas.</p>
-<p class="note">Atenção: o modelo mantém a hora trabalhada por dia de hoje e reduz os dias trabalhados. Se a produção em horas precisar ser a mesma, a HE ficará maior que a simulada.</p>
+<div class="card"><h2>Resultado por folgas realizadas</h2>
+<div class="scroll"><table id="res"></table></div>
+<p class="note">Folgas realizadas = quantas folgas o motorista de fato goza no mês. Quando goza menos folgas que as previstas, a diferença é folga trabalhada. Valores positivos = custo a mais, negativos = economia sobre o que se paga hoje de HE.</p>
 <p style="margin-top:12px"><button id="rst">Voltar aos valores do estudo</button></p></div>
 </main>
 <script>
-const DEF=[
- {n:'Rod. 1001',     sal:6339,he50:44.1646825641026,he100:58.89,hd:7,   jor:7,   he:43,L:500,M:517},
- {n:'Urbano',        sal:6339,he50:44.16468256410257,he100:58.89,hd:7,  jor:7.33,he:42,L:247,M:256},
- {n:'Rod. Cometa',   sal:7755,he50:45.48745046853148,he100:60.65,hd:7.33,jor:7.33,he:52,L:665,M:688},
- {n:'Rod. Catarinense',sal:7280,he50:50.1388995920746,he100:66.85,hd:7.33,jor:7.33,he:36,L:435,M:457}];
-const F=[['L','Quadro hoje'],['M','Quadro proposto'],['he','HE hoje (h/mot.)'],['sal','Salário (R$)'],['he50','Hora extra 50% (R$)'],['he100','Hora extra 100% (R$)'],['hd','Hora diária hoje'],['jor','Jornada p/ hora normal']];
-let D=JSON.parse(JSON.stringify(DEF));
+const CAL={"JANEIRO":[["2026-12-16",2,0],["2026-12-17",3,0],["2026-12-18",4,0],["2026-12-19",5,0],["2026-12-20",6,0],["2026-12-21",0,0],["2026-12-22",1,0],["2026-12-23",2,0],["2026-12-24",3,0],["2026-12-25",4,1],["2026-12-26",5,0],["2026-12-27",6,0],["2026-12-28",0,0],["2026-12-29",1,0],["2026-12-30",2,0],["2026-12-31",3,0],["2027-01-01",4,1],["2027-01-02",5,0],["2027-01-03",6,0],["2027-01-04",0,0],["2027-01-05",1,0],["2027-01-06",2,0],["2027-01-07",3,0],["2027-01-08",4,0],["2027-01-09",5,0],["2027-01-10",6,0],["2027-01-11",0,0],["2027-01-12",1,0],["2027-01-13",2,0],["2027-01-14",3,0],["2027-01-15",4,0]],"FEVEREIRO":[["2027-01-16",5,0],["2027-01-17",6,0],["2027-01-18",0,0],["2027-01-19",1,0],["2027-01-20",2,0],["2027-01-21",3,0],["2027-01-22",4,0],["2027-01-23",5,0],["2027-01-24",6,0],["2027-01-25",0,0],["2027-01-26",1,0],["2027-01-27",2,0],["2027-01-28",3,0],["2027-01-29",4,0],["2027-01-30",5,0],["2027-01-31",6,0],["2027-02-01",0,0],["2027-02-02",1,0],["2027-02-03",2,0],["2027-02-04",3,0],["2027-02-05",4,0],["2027-02-06",5,0],["2027-02-07",6,0],["2027-02-08",0,0],["2027-02-09",1,1],["2027-02-10",2,0],["2027-02-11",3,0],["2027-02-12",4,0],["2027-02-13",5,0],["2027-02-14",6,0],["2027-02-15",0,0]],"MAR\u00c7O":[["2027-02-16",1,0],["2027-02-17",2,0],["2027-02-18",3,0],["2027-02-19",4,0],["2027-02-20",5,0],["2027-02-21",6,0],["2027-02-22",0,0],["2027-02-23",1,0],["2027-02-24",2,0],["2027-02-25",3,0],["2027-02-26",4,0],["2027-02-27",5,0],["2027-02-28",6,0],["2027-03-01",0,0],["2027-03-02",1,0],["2027-03-03",2,0],["2027-03-04",3,0],["2027-03-05",4,0],["2027-03-06",5,0],["2027-03-07",6,0],["2027-03-08",0,0],["2027-03-09",1,0],["2027-03-10",2,0],["2027-03-11",3,0],["2027-03-12",4,0],["2027-03-13",5,0],["2027-03-14",6,0],["2027-03-15",0,0]],"ABRIL":[["2027-03-16",1,0],["2027-03-17",2,0],["2027-03-18",3,0],["2027-03-19",4,0],["2027-03-20",5,0],["2027-03-21",6,0],["2027-03-22",0,0],["2027-03-23",1,0],["2027-03-24",2,0],["2027-03-25",3,0],["2027-03-26",4,1],["2027-03-27",5,0],["2027-03-28",6,0],["2027-03-29",0,0],["2027-03-30",1,0],["2027-03-31",2,0],["2027-04-01",3,0],["2027-04-02",4,0],["2027-04-03",5,0],["2027-04-04",6,0],["2027-04-05",0,0],["2027-04-06",1,0],["2027-04-07",2,0],["2027-04-08",3,0],["2027-04-09",4,0],["2027-04-10",5,0],["2027-04-11",6,0],["2027-04-12",0,0],["2027-04-13",1,0],["2027-04-14",2,0],["2027-04-15",3,0]],"MAIO":[["2027-04-16",4,0],["2027-04-17",5,0],["2027-04-18",6,0],["2027-04-19",0,0],["2027-04-20",1,0],["2027-04-21",2,1],["2027-04-22",3,0],["2027-04-23",4,0],["2027-04-24",5,0],["2027-04-25",6,0],["2027-04-26",0,0],["2027-04-27",1,0],["2027-04-28",2,0],["2027-04-29",3,0],["2027-04-30",4,0],["2027-05-01",5,1],["2027-05-02",6,0],["2027-05-03",0,0],["2027-05-04",1,0],["2027-05-05",2,0],["2027-05-06",3,0],["2027-05-07",4,0],["2027-05-08",5,0],["2027-05-09",6,0],["2027-05-10",0,0],["2027-05-11",1,0],["2027-05-12",2,0],["2027-05-13",3,0],["2027-05-14",4,0],["2027-05-15",5,0]],"JUNHO":[["2027-05-16",6,0],["2027-05-17",0,0],["2027-05-18",1,0],["2027-05-19",2,0],["2027-05-20",3,0],["2027-05-21",4,0],["2027-05-22",5,0],["2027-05-23",6,0],["2027-05-24",0,0],["2027-05-25",1,0],["2027-05-26",2,0],["2027-05-27",3,1],["2027-05-28",4,0],["2027-05-29",5,0],["2027-05-30",6,0],["2027-05-31",0,0],["2027-06-01",1,0],["2027-06-02",2,0],["2027-06-03",3,0],["2027-06-04",4,0],["2027-06-05",5,0],["2027-06-06",6,0],["2027-06-07",0,0],["2027-06-08",1,0],["2027-06-09",2,0],["2027-06-10",3,0],["2027-06-11",4,0],["2027-06-12",5,0],["2027-06-13",6,0],["2027-06-14",0,0],["2027-06-15",1,0]],"JULHO":[["2027-06-16",2,0],["2027-06-17",3,0],["2027-06-18",4,0],["2027-06-19",5,0],["2027-06-20",6,0],["2027-06-21",0,0],["2027-06-22",1,0],["2027-06-23",2,0],["2027-06-24",3,0],["2027-06-25",4,0],["2027-06-26",5,0],["2027-06-27",6,0],["2027-06-28",0,0],["2027-06-29",1,0],["2027-06-30",2,0],["2027-07-01",3,0],["2027-07-02",4,0],["2027-07-03",5,0],["2027-07-04",6,0],["2027-07-05",0,0],["2027-07-06",1,0],["2027-07-07",2,0],["2027-07-08",3,0],["2027-07-09",4,0],["2027-07-10",5,0],["2027-07-11",6,0],["2027-07-12",0,0],["2027-07-13",1,0],["2027-07-14",2,0],["2027-07-15",3,0]],"AGOSTO":[["2027-07-16",4,0],["2027-07-17",5,0],["2027-07-18",6,0],["2027-07-19",0,0],["2027-07-20",1,0],["2027-07-21",2,0],["2027-07-22",3,0],["2027-07-23",4,0],["2027-07-24",5,0],["2027-07-25",6,0],["2027-07-26",0,0],["2027-07-27",1,0],["2027-07-28",2,0],["2027-07-29",3,0],["2027-07-30",4,0],["2027-07-31",5,0],["2027-08-01",6,0],["2027-08-02",0,0],["2027-08-03",1,0],["2027-08-04",2,0],["2027-08-05",3,0],["2027-08-06",4,0],["2027-08-07",5,0],["2027-08-08",6,0],["2027-08-09",0,0],["2027-08-10",1,0],["2027-08-11",2,0],["2027-08-12",3,0],["2027-08-13",4,0],["2027-08-14",5,0],["2027-08-15",6,0]],"SETEMBRO":[["2027-08-16",0,0],["2027-08-17",1,0],["2027-08-18",2,0],["2027-08-19",3,0],["2027-08-20",4,0],["2027-08-21",5,0],["2027-08-22",6,0],["2027-08-23",0,0],["2027-08-24",1,0],["2027-08-25",2,0],["2027-08-26",3,0],["2027-08-27",4,0],["2027-08-28",5,0],["2027-08-29",6,0],["2027-08-30",0,0],["2027-08-31",1,0],["2027-09-01",2,0],["2027-09-02",3,0],["2027-09-03",4,0],["2027-09-04",5,0],["2027-09-05",6,0],["2027-09-06",0,0],["2027-09-07",1,1],["2027-09-08",2,0],["2027-09-09",3,0],["2027-09-10",4,0],["2027-09-11",5,0],["2027-09-12",6,0],["2027-09-13",0,0],["2027-09-14",1,0],["2027-09-15",2,0]],"OUTUBRO":[["2027-09-16",3,0],["2027-09-17",4,0],["2027-09-18",5,0],["2027-09-19",6,0],["2027-09-20",0,0],["2027-09-21",1,0],["2027-09-22",2,0],["2027-09-23",3,0],["2027-09-24",4,0],["2027-09-25",5,0],["2027-09-26",6,0],["2027-09-27",0,0],["2027-09-28",1,0],["2027-09-29",2,0],["2027-09-30",3,0],["2027-10-01",4,0],["2027-10-02",5,0],["2027-10-03",6,0],["2027-10-04",0,0],["2027-10-05",1,0],["2027-10-06",2,0],["2027-10-07",3,0],["2027-10-08",4,0],["2027-10-09",5,0],["2027-10-10",6,0],["2027-10-11",0,0],["2027-10-12",1,1],["2027-10-13",2,0],["2027-10-14",3,0],["2027-10-15",4,0]],"NOVEMBRO":[["2027-10-16",5,0],["2027-10-17",6,0],["2027-10-18",0,0],["2027-10-19",1,0],["2027-10-20",2,0],["2027-10-21",3,0],["2027-10-22",4,0],["2027-10-23",5,0],["2027-10-24",6,0],["2027-10-25",0,0],["2027-10-26",1,0],["2027-10-27",2,0],["2027-10-28",3,0],["2027-10-29",4,0],["2027-10-30",5,0],["2027-10-31",6,0],["2027-11-01",0,0],["2027-11-02",1,1],["2027-11-03",2,0],["2027-11-04",3,0],["2027-11-05",4,0],["2027-11-06",5,0],["2027-11-07",6,0],["2027-11-08",0,0],["2027-11-09",1,0],["2027-11-10",2,0],["2027-11-11",3,0],["2027-11-12",4,0],["2027-11-13",5,0],["2027-11-14",6,0],["2027-11-15",0,1]],"DEZEMBRO":[["2027-11-16",1,0],["2027-11-17",2,0],["2027-11-18",3,0],["2027-11-19",4,0],["2027-11-20",5,1],["2027-11-21",6,0],["2027-11-22",0,0],["2027-11-23",1,0],["2027-11-24",2,0],["2027-11-25",3,0],["2027-11-26",4,0],["2027-11-27",5,0],["2027-11-28",6,0],["2027-11-29",0,0],["2027-11-30",1,0],["2027-12-01",2,0],["2027-12-02",3,0],["2027-12-03",4,0],["2027-12-04",5,0],["2027-12-05",6,0],["2027-12-06",0,0],["2027-12-07",1,0],["2027-12-08",2,0],["2027-12-09",3,0],["2027-12-10",4,0],["2027-12-11",5,0],["2027-12-12",6,0],["2027-12-13",0,0],["2027-12-14",1,0],["2027-12-15",2,0]]};
+const EMP={ '1001':{hd:7,v:26,r50:370.98333353846186,r100:494.67600000000004,he:43},
+ 'COMETA':{hd:7.33,v:25,r50:382.0945839356644,r100:509.46,he:52},
+ 'CATARINENSE':{hd:7.33,v:27,r50:421.16675657342665,r100:561.54,he:36},
+ '1001 URBANO':{hd:7,v:26,r50:370.98333353846164,r100:494.67600000000004,he:42}};
+const MESES=Object.keys(CAL);
 const $=i=>document.getElementById(i);
 const f1=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
-const f2=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
-const f0=v=>Math.round(v).toLocaleString('pt-BR');
+const f2=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fs=v=>(v>0.005?'+':v<-0.005?'−':'')+Math.abs(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const cl=v=>v>0.005?'pos':v<-0.005?'neg':'';
-function inputs(){
- let h='<tr><th>Empresa</th>'+F.map(x=>`<th>${x[1]}</th>`).join('')+'</tr>';
- D.forEach((d,i)=>{h+=`<tr><td class="n">${d.n}</td>`+F.map(x=>`<td><input type="number" step="any" data-i="${i}" data-f="${x[0]}" value="${d[x[0]]}"></td>`).join('')+'</tr>'});
- $('inp').innerHTML=h;
- $('inp').querySelectorAll('input').forEach(e=>e.addEventListener('input',()=>{D[e.dataset.i][e.dataset.f]=parseFloat(e.value)||0;calc()}));
-}
+$('emp').innerHTML=Object.keys(EMP).map(e=>`<option>${e}</option>`).join('');
+$('mes').innerHTML=MESES.map(m=>`<option ${m==='SETEMBRO'?'selected':''}>${m}</option>`).join('');
+function setHE(){ $('he').value=EMP[$('emp').value].he; }
 function calc(){
- const k=+$('k').value||0,prev=+$('prev').value||0,nh=+$('nh').value||0,dm=+$('dm').value||0,du=+$('du').value||1,ad=1+(+$('ad').value||0)/100,pg=$('pg').value;
- const prevH=(dm-prev)*nh, ftH=k*nh;
- const R=D.map(d=>{
-  const media=(d.hd*du+d.he)/du, tot=Math.max(0,(dm-(prev-k))*media-prevH), he=Math.max(0,tot-ftH);
-  const q=(d.M-d.L)*d.sal/1e6, hev=(d.M*he*d.he50*ad-d.L*d.he*d.he50)/1e6;
-  const taxa=pg==='n'?d.sal/210*d.jor:pg==='50'?d.he50*nh:d.he100*nh;
-  const ft=taxa*d.M*k/1e6;
-  return {...d,tot,hep:he,q,hev,ft,total:q+hev+ft};
+ const e=EMP[$('emp').value], dias=CAL[$('mes').value], he0=parseFloat($('he').value)||0, nh=parseFloat($('nh').value)||0;
+ let uteisAtualBlank=0,novosBlank=0;
+ dias.forEach(([d,w,f])=>{ if(f||w===6) uteisAtualBlank++; if(f||w===5||w===6) novosBlank++; });
+ const diasMes=dias.length, folgasObr=uteisAtualBlank, uteis=diasMes-folgasObr, prev=novosBlank;
+ const hObr=e.hd*uteis, media=(hObr+he0)/uteis, hPrev=nh*(diasMes-prev), valorAtual=he0*e.v;
+ $('par').innerHTML=[['Hora diária atual',f2(e.hd)+' h'],['Dias úteis atual',uteis],['Dias do mês',diasMes],['Folgas previstas (nova escala)',prev],
+  ['Horas previstas (nova escala)',f1(hPrev)+' h'],['Média de hora por dia',f2(media)+' h'],['Valor hora sem encargo','R$ '+f2(e.v)],['Valor recebido de HE hoje','R$ '+f2(valorAtual)],
+  ['Folga trabalhada 50% (por folga)','R$ '+f2(e.r50*nh/8.4)],['Folga trabalhada 100% (por folga)','R$ '+f2(e.r100*nh/8.4)]].map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
+ const nomes=['DOM','SEG','TER','QUA','QUI','SEX','SÁB'];
+ let c=['SEG','TER','QUA','QUI','SEX','SÁB','DOM'].map(x=>`<div class="h">${x}</div>`).join('');
+ c+='<div></div>'.repeat(dias[0][1]);
+ dias.forEach(([d,w,f])=>{c+=`<div class="${f?'fer':w===6?'dom':w===5?'sab':''}">${d.slice(8)}/${d.slice(5,7)}</div>`});
+ $('cal').innerHTML=c;
+ const cols=[5,6,7,8,9];
+ const L=cols.map(fr=>{
+  const realiz=(diasMes-fr)*media, rmp=Math.max(0,realiz-hPrev), ft=Math.max(0,prev-fr), hft=ft*nh, he=Math.max(0,rmp-hft), tot=he+hft;
+  const vhe=he*e.v, v50=ft*e.r50*nh/8.4, v100=ft*e.r100*nh/8.4;
+  return {fr,realiz,rmp,ft,hft,he,tot,var:tot-he0,vhe,v50,v100,t50:vhe+v50,t100:vhe+v100,d50:vhe+v50-valorAtual,d100:vhe+v100-valorAtual};
  });
- const sL=R.reduce((a,r)=>a+r.L,0),sM=R.reduce((a,r)=>a+r.M,0);
- const T={n:'Rodoviário',L:sL,M:sM,he:R.reduce((a,r)=>a+r.L*r.he,0)/sL,tot:R.reduce((a,r)=>a+r.L*r.tot,0)/sL,hep:R.reduce((a,r)=>a+r.M*r.hep,0)/sM,
-  q:R.reduce((a,r)=>a+r.q,0),hev:R.reduce((a,r)=>a+r.hev,0),ft:R.reduce((a,r)=>a+r.ft,0)};
- T.total=T.q+T.hev+T.ft;
- const l1=(r,c)=>`<tr class="${c}"><td class="n">${r.n}</td><td>${f0(r.L)} → ${f0(r.M)}</td><td>${f1(r.he)} h</td><td>${f1(r.hep)} h</td><td>${f1(ftH)} h</td><td>${f1(r.tot)} h</td><td>${f0((r.tot/r.he-1)*100)}%</td></tr>`;
- $('out1').innerHTML='<tr><th>Empresa</th><th>Quadro hoje → proposto</th><th>HE hoje</th><th>HE proposta</th><th>Folga trabalhada</th><th>HE + folga trabalhada</th><th>Redução de horas</th></tr>'+l1(T,'tot')+R.map(r=>l1(r,'')).join('');
- const l2=(r,c)=>`<tr class="${c}"><td class="n">${r.n}</td><td>${f2(r.q)}</td><td class="${cl(r.hev)}">${f2(r.hev)}</td><td>${f2(r.ft)}</td><td class="${cl(r.total)}">${f2(r.total)}</td><td class="${cl(r.total)}">${f2(r.total*12)}</td></tr>`;
- $('out2').innerHTML='<tr><th>Empresa</th><th>Quadro</th><th>Hora extra</th><th>Folga trabalhada</th><th>Total por mês</th><th>Total por ano</th></tr>'+l2(T,'tot')+R.map(r=>l2(r,'')).join('');
- $('kpis').innerHTML=
-  `<div class="kpi"><span>HE + folga trabalhada por motorista</span><b>${f1(T.he)} → ${f1(T.tot)} h</b><span>${f0((T.tot/T.he-1)*100)}% · sendo ${f1(T.hep)} h de HE + ${f1(ftH)} h de folga trabalhada</span></div>`+
-  `<div class="kpi"><span>Impacto total por mês</span><b class="${cl(T.total)}">R$ ${f2(T.total)} mi</b><span>quadro ${f2(T.q)} · HE ${f2(T.hev)} · folga trab. ${f2(T.ft)}</span></div>`+
-  `<div class="kpi"><span>Impacto total por ano</span><b class="${cl(T.total)}">R$ ${f2(T.total*12)} mi</b><span>positivo = custo a mais, negativo = economia</span></div>`;
+ const row=(n,fn,cls,fmt)=>`<tr class="${cls||''}"><td class="n">${n}</td>`+L.map(x=>{const v=fn(x);return `<td class="${cls==='hl'||cls==='colr'?cl(v):''}">${fmt?fmt(v):v}</td>`}).join('')+'</tr>';
+ const sec=t=>`<tr class="sec"><td colspan="6">${t}</td></tr>`;
+ let h='<tr><th>Folgas realizadas no mês</th>'+L.map(x=>`<th>${x.fr}</th>`).join('')+'</tr>';
+ h+=sec('Horas por motorista')+row('Horas realizadas no mês',x=>x.realiz,'',f1)+row('Realizado menos previsto',x=>x.rmp,'',f1)
+  +row('Folgas trabalhadas (quantidade)',x=>x.ft,'',v=>v)+row('Horas de folga trabalhada',x=>x.hft,'',f1)+row('Hora extra',x=>x.he,'',f1)
+  +row('Recebimento total (HE + folga trabalhada)',x=>x.tot,'hl',f1)
+  +row('Variação sobre a HE de hoje ('+f1(he0)+' h)',x=>x.var,'colr',v=>(v>0.05?'+':v<-0.05?'−':'')+f1(Math.abs(v)));
+ h+=sec('Valores por motorista (R$/mês)')+row('Valor da hora extra nova escala',x=>x.vhe,'',f2)+row('Valor folga trabalhada 50%',x=>x.v50,'',f2)+row('Valor folga trabalhada 100%',x=>x.v100,'',f2)
+  +row('Total com folga a 50%',x=>x.t50,'hl',f2)+row('Total com folga a 100%',x=>x.t100,'hl',f2)
+  +row('Variação sobre hoje, folga a 50%',x=>x.d50,'colr',fs)+row('Variação sobre hoje, folga a 100%',x=>x.d100,'colr',fs);
+ $('res').innerHTML=h;
 }
-['k','prev','nh','dm','du','ad','pg'].forEach(i=>$(i).addEventListener('input',calc));
-$('rst').onclick=()=>{D=JSON.parse(JSON.stringify(DEF));$('k').value=2;$('prev').value=9;$('nh').value=8.4;$('dm').value=31;$('du').value=26;$('ad').value=5;$('pg').value='50';inputs();calc()};
-inputs();calc();
+$('emp').addEventListener('change',()=>{setHE();calc()});
+['mes','he','nh'].forEach(i=>$(i).addEventListener('input',calc));
+$('rst').onclick=()=>{$('emp').value='1001';$('mes').value='SETEMBRO';$('nh').value=8.4;setHE();calc()};
+setHE();calc();
 </script>
 </body></html>
