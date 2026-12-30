@@ -130,9 +130,9 @@ function calc(){
   return {fr,realiz,rmp,ft,hft,he,tot,var:tot-he0,vhe,v50,v100,t50:vhe+v50,t100:vhe+v100,d50:vhe+v50-valorAtual,d100:vhe+v100-valorAtual,vn,tn:vhe+vn,dn:vhe+vn-valorAtual};
  };
  const X=calcF(fo);
- const dif=he0-X.tot;
+ const dif=X.tot-he0;
  $('par2t').textContent='Hora extra e folga trabalhada por motorista no mês · cenário de '+fo+' folgas realizadas';
- $('par2').innerHTML=[['Hora extra hoje',f1(he0)+' h','horas extras no mês, escala atual',''],['Hora extra na nova escala',f1(X.he)+' h','horas além da jornada, sem a folga trabalhada',''],['Folga trabalhada na nova escala',f1(X.hft)+' h',X.ft+' folga(s) × '+f1(nh)+' h',''],['Hora extra + folga trabalhada',f1(X.tot)+' h','nova escala: '+f1(X.he)+' + '+f1(X.hft)+' h',''],['Diferença total',s1(dif)+' h','hora extra hoje − (hora extra + folga trabalhada) = '+f1(he0)+' − '+f1(X.tot)+(dif>0?'. Positivo = menos horas pagas':dif<0?'. Negativo = mais horas pagas':''),'dest']].map(([l,v,sub,c])=>`<div class="${c}"><span>${l}</span><b>${v}</b><small>${sub}</small></div>`).join('');
+ $('par2').innerHTML=[['Hora extra hoje',f1(he0)+' h','horas extras no mês, escala atual',''],['Hora extra na nova escala',f1(X.he)+' h','horas além da jornada, sem a folga trabalhada',''],['Folga trabalhada na nova escala',f1(X.hft)+' h',X.ft+' folga(s) × '+f1(nh)+' h',''],['Hora extra + folga trabalhada',f1(X.tot)+' h','nova escala: '+f1(X.he)+' + '+f1(X.hft)+' h',''],['Diferença total',s1(dif)+' h','(hora extra + folga trabalhada) − hora extra hoje = '+f1(X.tot)+' − '+f1(he0)+(dif>0?'. Positivo = mais horas pagas':dif<0?'. Negativo = menos horas pagas':''),'dest']].map(([l,v,sub,c])=>`<div class="${c}"><span>${l}</span><b>${v}</b><small>${sub}</small></div>`).join('');
  // passo a passo
  $('steps').innerHTML=[
   `<b>Hoje:</b> folga só em domingo e feriado (${a} folgas). Trabalha ${uteis} dias × ${f2(e.hd)} h = <b>${f1(hObr)} h</b> de jornada, mais <b>${f1(he0)} h</b> de hora extra = <b>${f1(hProj)} h</b> no mês, ou <b>${f2(media)} h por dia</b>.<span class="r">Escala atual: ${f1(hObr)} + ${f1(he0)} = ${f1(hProj)} h</span>`,
